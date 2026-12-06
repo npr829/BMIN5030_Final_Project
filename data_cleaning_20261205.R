@@ -9,7 +9,7 @@ library(gtsummary)
 library(writexl)
 
 # pulling in UDS (main dataset) df:
-uds_df <- fread("investigator_nacc75.csv")
+uds_df <- fread('/Users/natrojas/Library/CloudStorage/Box-Box/BMIN 5030 Final Project Data/investigator_nacc75.csv')
 
 ###################### modifiable risk factors of interest (exposures)##########
 
@@ -91,8 +91,8 @@ uds_df <- uds_df |>
     EXRTIME == 8 ~ "Prefer not to answer",
     EXRTIME == 9 | EXRTIME < 0 ~ "Unknown/Not Available"))
 # reviewing logic:
-uds_df |> 
-  tbl_cross(EXRTIME, EXRTIME_CAT)
+# uds_df |> 
+#   tbl_cross(EXRTIME, EXRTIME_CAT) # NPR reviewed
 
 # reordering:
 uds_df$EXRTIME_CAT <- factor(uds_df$EXRTIME_CAT,
@@ -182,6 +182,20 @@ uds_df <- uds_df |>
 # uds_df |> 
 #   tbl_cross(RELATION_CAT, SOCISO_CAT) # NPR reviewed
 
+# would need more time to overlay EPA data for air pollution, skipping for now
+
+# VISUAL LOSS:
+uds_df <- uds_df |> 
+  mutate(VISION_CAT = case_when(
+    VISION == 0 ~ "No vision loss",
+    VISION == 1 ~ "Vision loss",
+    VISION == 9 | VISION < 0 ~ "Unknown/Not Assessed"))
+# reviewing logic above:
+# uds_df |> 
+#   tbl_cross(VISION, VISION_CAT) # NPR reviewed
+
+
+############################ OUTCOMES ##########################################
 # Alzheimer's diagnosis (outcome):
 uds_df <- uds_df |> 
   mutate(AD_CAT = case_when(
@@ -222,4 +236,4 @@ uds_df <- uds_df |>
   filter(EXCLUD_CAT != "Exclude")
 
 # exporting analytic df:
-write_xlsx(uds_df, "~/Desktop/PhD stuff/Fall 2026/BMIN 5030/Final Project/analytic_df_20261206.xlsx", use_zip64 = TRUE)
+write_xlsx(uds_df, "/Users/natrojas/Library/CloudStorage/Box-Box/BMIN 5030 Final Project Data/analytic_df_20261206.xlsx", use_zip64 = TRUE)

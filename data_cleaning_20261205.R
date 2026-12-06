@@ -1,0 +1,225 @@
+### TITLE: Cleaning UDS (NACC) dataset with exposures and outcomes
+
+########################### cleaning prep ######################################
+# calling libs:
+library(tidyverse)
+library(lubridate)
+library(data.table)
+library(gtsummary)
+library(writexl)
+
+# pulling in UDS (main dataset) df:
+uds_df <- fread("investigator_nacc75.csv")
+
+###################### modifiable risk factors of interest (exposures)##########
+
+# HIGHEST EDUCATION LEVEL:
+uds_df <- uds_df |> 
+  mutate(NACCEDULVL_CAT = case_when(
+    NACCEDULVL == 1 ~ "Less than high school",
+    NACCEDULVL == 2 ~ "High school or GED",
+    NACCEDULVL == 3 ~ "Some college",
+    NACCEDULVL == 4 ~ "Bachelor's degree",
+    NACCEDULVL == 5 ~ "Master's degree",
+    NACCEDULVL == 6 ~ "Doctorate",
+    .default = NA))
+
+# releveling (in order);
+uds_df$NACCEDULVL_CAT <- factor(uds_df$NACCEDULVL_CAT, levels = 
+                                  c("Less than high school",
+                                    "High school or GED",
+                                    "Some college",
+                                    "Bachelor's degree",
+                                    "Master's degree",
+                                    "Doctorate"))
+# reviewing logic above:
+# uds_df |> 
+#   tbl_cross(NACCEDULVL, NACCEDULVL_CAT) #NPR reviewed
+
+# HEARING LOSS FUNCTIONALITY:
+uds_df <- uds_df |> 
+  mutate(HEARING_CAT = case_when(
+    HEARING == 0 ~ "No",
+    HEARING == 1 ~ "Yes",
+    HEARING == 9 | HEARING < 0 ~ "Unknown/Not Available"))
+
+# reviewing logic:
+# uds_df |> 
+#   tbl_cross(HEARING, HEARING_CAT) # NPR reviewed
+
+# HIGH CHOL:
+uds_df <- uds_df |> 
+  mutate(HYPERCHO_CAT = case_when(
+    HYPERCHO == 0 ~ "Absent",
+    HYPERCHO == 1 ~ "Recent/Absent",
+    HYPERCHO == 2 ~ "Remote/Inactive",
+    HYPERCHO == 9 | HYPERCHO < 0 ~ "Unknown/Not Available"))
+
+# reviewing logic:
+# uds_df |> 
+#   tbl_cross(HYPERCHO, HYPERCHO_CAT) # NPR reviewed
+
+# DEPRESSION:
+uds_df <- uds_df |> 
+  mutate(NACCDEP_CAT = case_when(
+    NACCDEP == 0 ~ "No",
+    NACCDEP == 1 ~ "Yes",
+    NACCDEP == 9 | NACCDEP < 0 ~ "Unknown/Not Available"))
+
+# reviewing my logic:
+# uds_df |> 
+#   tbl_cross(NACCDEP, NACCDEP_CAT) # NPR reviewed
+
+# TRAUMATIC BRAIN INJURY:
+uds_df <- uds_df |> 
+  mutate(TBI_CAT = case_when(
+    TBI == 0 ~ "Absent",
+    TBI == 1 ~ "Recent/Active",
+    TBI == 2 ~ "Remote/Inactive",
+    TBI == 9 | TBI < 0 ~ "Unknown/Not Available"))
+# reviewing logic:
+# uds_df |> 
+#   tbl_cross(TBI, TBI_CAT) # NPR reviewed
+
+# PHYSICAL INACTIVITY (exercise):
+uds_df <- uds_df |> 
+  mutate(EXRTIME_CAT = case_when(
+    EXRTIME == 1 ~ "None",
+    EXRTIME == 2 ~ "1 hour or less",
+    EXRTIME == 3 ~ "2.5 hours or less",
+    EXRTIME == 4 ~ "More than 2.5 hours",
+    EXRTIME == 8 ~ "Prefer not to answer",
+    EXRTIME == 9 | EXRTIME < 0 ~ "Unknown/Not Available"))
+# reviewing logic:
+uds_df |> 
+  tbl_cross(EXRTIME, EXRTIME_CAT)
+
+# reordering:
+uds_df$EXRTIME_CAT <- factor(uds_df$EXRTIME_CAT,
+                             levels = c("1 hour or less",
+                                        "2.5 hours or less",
+                                        "More than 2.5 hours",
+                                        "None",
+                                        "Prefer not to answer",
+                                        "Unknown/Not Available"))
+
+# DIABETES STATUS:
+uds_df <- uds_df |> 
+  mutate(DIABETES_CAT = case_when(
+    DIABETES == 0 ~ "Absent",
+    DIABETES == 1 ~ "Recent/Active",
+    DIABETES == 2 ~ "Remote/Inactive",
+    DIABETES == 9 | DIABETES < 0 ~ "Unknown/Not Available"))
+# reviewing logic:
+# uds_df |> 
+#   tbl_cross(DIABETES, DIABETES_CAT) # NPR reviewed
+
+# SMOKING STATUS (using smoke years for categorizing):
+uds_df <- uds_df |> 
+  mutate(SMOKYRS_CAT = case_when(
+    SMOKYRS == 0 ~ "Non-smoker",
+    SMOKYRS > 0 & SMOKYRS <= 87 ~ "Smoker",
+    SMOKYRS == 99 | SMOKYRS < 0 ~ "Unknown/Not Available"))
+
+# HYPERTENSION status:
+uds_df <- uds_df |> 
+  mutate(HYPERTEN_CAT = case_when(
+    HYPERTEN == 0 ~ "Absent",
+    HYPERTEN == 1 ~ "Recent/Active",
+    HYPERTEN == 2 ~ "Remote/Inactive",
+    HYPERTEN == 9 | HYPERTEN < 0 ~ "Unknown/Not Available"))
+# reviewing logic:
+# uds_df |> 
+#   tbl_cross(HYPERTEN, HYPERTEN_CAT) # NPR reviewed
+
+# OBESITY (using BMI):
+uds_df <- uds_df |> 
+  mutate(OBESITY_CAT = case_when(
+    NACCBMI >= 30 & NACCBMI < 35 ~ "Class 1 Obesity",
+    NACCBMI >= 35 & NACCBMI < 40 ~ "Class 2 Obesity",
+    NACCBMI >= 40 ~ "Class 3 Obesity (severe)",
+    NACCBMI < 18.5 & NACCBMI < 30 ~ "Not obese",
+    .default = NA)) # NA = missing
+
+# ALCOHOL EXCESSIVE USE:
+uds_df <- uds_df |> 
+  mutate(ALCOHOL_CAT = case_when(
+    ALCOHOL == 0 ~ "Absent",
+    ALCOHOL == 1 ~ "Recent/Active",
+    ALCOHOL == 2 ~ "Remote/Inactive",
+    ALCOHOL == 9 | ALCOHOL < 0 ~ "Unknown/Not Available"))
+# logic review:
+# uds_df |> 
+#   tbl_cross(ALCOHOL, ALCOHOL_CAT) # NPR reviewed
+
+# SOCIAL ISOLATION (derived from Steptoe Social Isolation Index):
+## parents, children, close friends:
+### if they have != not applicable and 1s for all three: Socially isolated:
+uds_df <- uds_df |> 
+  mutate(RELATION_CAT = case_when(
+    (PARENTCOMM == 0 & CHILDCOMM == 0 & FRIENDCOMM == 0) ~ "No family/friends, socially isolated",
+    (PARENTCOMM == 0 & CHILDCOMM == 0 & FRIENDCOMM == 1) ~ "No family, socially isolated from friends",
+    (PARENTCOMM == 0 & FRIENDCOMM == 0 & CHILDCOMM == 1) ~ "No parents or friends, socially isolated from children",
+    (FRIENDCOMM == 0 & CHILDCOMM == 0 & PARENTCOMM == 1) ~ "No children or friends, socially isolated from parents",
+    (PARENTCOMM > 1 & PARENTCOMM != 8) | (CHILDCOMM > 1 & CHILDCOMM != 8)| 
+    (FRIENDCOMM > 1 & FRIENDCOMM != 8) ~ "Socializes regularly",
+    PARENTCOMM > 1 ~ "Socializes regularly",
+    FRIENDCOMM > 1 ~ "Socializes regularly",
+    CHILDCOMM > 1 ~ "Socializes regularly",
+    PARENTCOMM < 0 | FRIENDCOMM < 0 | CHILDCOMM < 0 ~ "Not assessed",
+    .default = "Unknown")) # NPR reviewed
+
+# creating binary socially isolated var (based on RELATION_CAT):
+uds_df <- uds_df |> 
+  mutate(SOCISO_CAT = case_when(
+    RELATION_CAT == "No family/friends, socially isolated" |
+    RELATION_CAT == "No family, socially isolated from friends" |
+    RELATION_CAT == "No parents or friends, socially isolated from children" |
+    RELATION_CAT == "No children or friends, socially isolated from parents" ~ "Socially isolated",
+    RELATION_CAT == "Socializes regularly" ~ "Socializes regulary",
+    .default = "Unknown/Not asssessed"))
+# reviewing logic above:
+# uds_df |> 
+#   tbl_cross(RELATION_CAT, SOCISO_CAT) # NPR reviewed
+
+# Alzheimer's diagnosis (outcome):
+uds_df <- uds_df |> 
+  mutate(AD_CAT = case_when(
+    NACCALZD == 0 ~ "No Alzheimer's Disease", # assessed & not etiologically diagnosed
+    NACCALZD == 1 ~ "Alzheimer's Disease", # etiological assessment
+    NACCALZD == 8 ~ "No signs of cognitive impairment",
+    .default = NA))
+# reviewing logic above:
+# uds_df |> 
+#   tbl_cross(NACCALZD, AD_CAT) # NPR reviewed
+
+# secondary outcomes:
+## MCI (there are diff types, but just going to lump together for binary):
+uds_df <- uds_df |> 
+  mutate(MCI_CAT = case_when(
+    MCI == 1 ~ "Mild cognitive impairment", # clinician diagnosis
+    NACCTMCI == 8 | MCI == 0 ~ "No diagnosis of mild cognitive impairment"))
+
+### AD dementia:
+uds_df <- uds_df |> 
+  mutate(DEM_CAT = case_when(
+    NACCIDEM == 0 ~ "No dementia",
+    NACCIDEM == 1 ~ "Dementia",
+    NACCIDEM == 8 ~ "Dementia at initial diagnosis",
+    .default = NA))
+
+######################### EXCLUSIONS ###########################################
+# exclusion criteria (MCI or dementia at baseline UDS visit):
+## NPR notes: long dataset so repeat IDs, want initial visits
+uds_df <- uds_df |> 
+  mutate(EXCLUD_CAT = case_when(
+    NACCIDEM == 8 ~ "Exclude",
+    NACCVNUM == 1 & (MCI == 1 | NACCIDEM == 8 | NACCIDEM == 1) ~ "Exclude",
+    .default = "Do not exclude")) # exclude = 54,370 (25%)
+
+##################### APPLYING EXCLUSIONS ######################################
+uds_df <- uds_df |> 
+  filter(EXCLUD_CAT != "Exclude")
+
+# exporting analytic df:
+write_xlsx(uds_df, "~/Desktop/PhD stuff/Fall 2026/BMIN 5030/Final Project/analytic_df_20261206.xlsx", use_zip64 = TRUE)

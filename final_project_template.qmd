@@ -1,5 +1,5 @@
 ---
-title: "Identifying Lifestyle and Environmental Risk Factors that Best Predict the Development of Alzheimer's Disease"
+title: "Identifying Modifiable Risk Factors That Best Predict the Development of Alzheimer's Disease"
 subtitle: "BMIN5030 Final Project"
 author: "Nathaly Perez Rojas"
 format: html
@@ -9,33 +9,31 @@ embed-resources: true
 ---
 
 ------------------------------------------------------------------------
-
-Use this template to complete your project throughout the course. Your Final Project presentation will be based on the contents of this document. Replace the title/name above and text below with your own, but keep the headers. Feel free to change the theme and other display settings, although this is not required.
-
 ## Overview {#sec-overview}
-
-The goals of this project are twofold. First, the project intends to identify the lifestyle and environmental risk factors associated with Alzheimer's Disease (AD). Second, the project intends to identify which of these lifestyle and environmental risk factors best predict the development of AD beyond genetic and family history risk. To meet these goals, I will use the National Alzheimer's Coordinating Center's main dataset, in addition to supplemental PET scan data. I met with Dr. Adam Naj who shared several sources of data I could request online and I spoke with Dr. Christos Davatzikos who pointed me to several of his papers on machine learning modeling in the AD literature. Here is the link to my [final project GitHub repository](https://github.com/npr829/BMIN5030_Final_Project).
+  The goals of this project are twofold. First, to determine the association between social and environmental modifiable risk factors and Alzheimer’s Disease (AD). The second goal of this project is to determine which risk factors best predict the development of AD.To meet these goals, I will use the National Alzheimer's Coordinating Center's (NACC) main dataset. I met with Dr. Adam Naj who shared several sources of data I could request online and I spoke with Dr. Christos Davatzikos who pointed me to several of his papers on machine learning modeling in the AD literature. Here is the link to my [final project GitHub repository](https://github.com/npr829/BMIN5030_Final_Project).
 
 ## Introduction {#sec-introduction}
+  In their 2026 annual report, the Alzheimer’s Association estimated that 7.4 million Americans aged 65 or older are currently living with clinical Alzheimer’s dementia.1 The proportion of people living with Alzheimer’s dementia increases as age does in the United States (U.S.), with adults older than 85 accounting for over a third of people with Alzheimer’s dementia.1 Approximately 60% to 80% of dementia cases are caused by Alzheimer’s disease (AD), but researchers often merge AD, dementia, and mild cognitive impairment (MCI) when studying the disease.1 With the advancement of medical technology and a better understanding of the clinical presentations of AD, collapsing the disease into others in research can be a misrepresentation of AD specifically.1 Dementia is a syndrome (i.e., a set of symptoms), not a distinctive disease, so combining different types of diseases that caused dementia with AD-caused dementia makes it difficult to focus on treatments and research for AD.2
 
-Currently, prior studies using predictive modeling approaches and observational studies show there is an association between genetic and family history risk with Alzheimer's Disease (AD) (CITE). However, less is known on the association between modifiable risk factors, such as lifestyle or environmental factors, and the development of AD. Previously, *the Lancet* published 14 modifiable risk factors with AD and dementia, which included lifestyle factors (e.g., diet, sleep, etc.) and environmental factors (e.g., air pollution) (CITE). However, these associations were identified primarily via observational studies (CITE). This study proposes to use supervised machine learning approaches, specifically, gradient boosted forest trees to create a model that predicts the development of Alzheimer’s Disease (AD) using lifestyle and environmental risk factors. In addition to creating the model, the study will identify risk factors that best predict the development of AD beyond genetic and family history risk based on the results of the supervised machine learning.
-
-**still working on this section**
+  Alzheimer’s disease, a neurodegenerative disease, can be diagnosed with a combination of clinical and pathologic (i.e., biomarkers) measures[3]. Clinically, a patient must present with at least two changes in activities of daily living (e.g., amnesia, trouble understanding visual images, problems speaking words or writing, misplacing items, poor judgement, etc.), which is diagnosed via validated neuropsychological tests (e.g., MOCA test)[1,3]. A clinical diagnosis must be confirmed using a positron emission tomography (PET) scan or spinal tap to rule out other neurodegenerative diseases, and confirm the presence of protein beta-amyloid and twisted strands of protein tau in the brain [1,3]. Several risk factors for AD have been identified by researchers, often factors fall into two domains: non-modifiable and modifiable [1,4,5]. Non-modifiable risk factors for AD include age, genetics, and family history.1,4 As people age, the risk of AD also increases [1,4]. Several genes are associated with the increased risk of AD with the apolipoprotein E (APOE)-e4 gene having the strongest association with the risk of AD [1,4]. Family history has been associated with increased risk of AD, independently from having the APOE-e4 gene [1,5].
+  
+  Separately, several modifiable risk factors have been associated with AD and dementia [1,4,5]. In 2020, the Lancet Commission published 12 modifiable risk factors for AD collapsed with dementia (less education, head injury, physical inactivity, smoking, excessive alcohol consumption, hypertension, obesity, diabetes, hearing loss, depression, infrequent social contact, and air pollution) [6]. Since then, the Lancet has added newly identified risk factors and refined existing ones as researchers learn more about AD [6]. Previous studies have examined the association between these modifiable risk factors and dementia, and which risk factors may best predict the development of dementia [7,8]. However, these studies have either combined AD with other dementias or have focused on risk factors associated with dementia, and not specifically AD [7,8]. This study seeks to close that gap by examining which modifiable risk factors are associated with AD and which risk factors best predict the development AD.
 
 ## Methods {#sec-methods}
-*Source of data*
-The data source for this study originates from the National Alzheimer's Coordinating Center (NACC) (CITE). The NACC collects data from over 40 Alzheimer's Disease Research Centers (ADRCs) from the past 25 years, and it holds data from more than 56,000 participants (CITE). The NACC dataset includes data on: Longitudinal Neurocognitive & Clinical Phenotypes, Imaging, Genetic and Genomic, Neuropathology, Fluid Biomarker, and Pilot Data Streams (CITE). 
+
+*Source of data* 
+  The data source for this study is from the National Alzheimer's Coordinating Center (NACC) (CITE). The NACC collects data from over 40 Alzheimer's Disease Research Centers (ADRCs) from the past 25 years, and it holds data from more than 56,000 participants (CITE). The NACC dataset includes data on: Longitudinal Neurocognitive & Clinical Phenotypes, Imaging, Genetic and Genomic, Neuropathology, Fluid Biomarker, and Pilot Data Streams (CITE).
 
 *Study population*
 
-**still cleaning data**
 
-*Analysis plan*
-To describe the study population, we report frequencies and proportions for categorical demographic and clinical characteristics and means with standard deviations for continuous characteristics. 
+*Analysis plan* 
+  To describe the study population, we report frequencies and proportions for categorical demographic and clinical characteristics and means with standard deviations for continuous characteristics.
 
 Describe the data used and general methodological approach used to address the problem described in the @sec-introduction. Subsequently, incorporate full R code necessary to retrieve and clean data, and perform analysis. Be sure to include a description of code so that others (including your future self) can understand what you are doing and why.
 
 ## Results {#sec-results}
+
 After applying eligibility criteria, we had... **still working on this**
 
 Describe your results and include relevant tables, plots, and code/comments used to obtain them. You may refer to the @sec-methods as needed. End with a brief conclusion of your findings related to the question you set out to address. You can include references if you'd like, but this is not required.
@@ -43,3 +41,13 @@ Describe your results and include relevant tables, plots, and code/comments used
 ## Conclusion
 
 This the conclusion. The @sec-results can be invoked here.
+
+## References
+2026 Alzheimer’s disease facts and figures. Alzheimers Dement. 2026;22(4):e71345. doi:10.1002/alz.71345
+2.	What is Dementia? Symptoms, Causes & Treatment | alz.org. Alzheimer’s Association. Accessed December 6, 2026. https://www.alz.org/alzheimers-dementia/what-is-dementia
+3.	How Is Alzheimer’s Disease Diagnosed? National Institute on Aging. December 8, 2022. Accessed December 6, 2026. https://www.nia.nih.gov/health/alzheimers-symptoms-and-diagnosis/how-alzheimers-disease-diagnosed
+4.	Zhang XX, Tian Y, Wang ZT, Ma YH, Tan L, Yu JT. The Epidemiology of Alzheimer’s Disease Modifiable Risk Factors and Prevention. J Prev Alzheimers Dis. 2021;8(3):313-321. doi:10.14283/jpad.2021.15
+5.	A Armstrong R. Risk factors for Alzheimer’s disease. Folia Neuropathol. 2019;57(2):87-105. doi:10.5114/fn.2019.85929
+6.	Livingston G, Huntley J, Liu KY, et al. Dementia prevention, intervention, and care: 2024 report of the Lancet standing Commission. The Lancet. 2024;404(10452):572-628. doi:10.1016/S0140-6736(24)01296-0
+7.	Aschwanden D, Aichele S, Ghisletta P, et al. Predicting Cognitive Impairment and Dementia: A Machine Learning Approach. J Alzheimers Dis JAD. 2020;75(3):717-728. doi:10.3233/JAD-190967
+8.	Arnold D, Ferrari‐Souza JP, Barros RC, Bastiani MD, Zimmer ER, Borelli WV. A Stratified Machine Learning Evaluation of Risk Factors of Dementia Conversion. Alzheimers Dement. 2025;21(Suppl 6):e105523. doi:10.1002/alz70860_105523

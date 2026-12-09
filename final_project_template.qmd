@@ -1,40 +1,102 @@
 ---
-title: "Identifying Modifiable Risk Factors That Best Predict the Development of Alzheimer's Disease"
+title: "Identifying Modifiable Risk Factors to Predict the Development of Alzheimer's Disease"
 subtitle: "BMIN5030 Final Project"
 author: "Nathaly Perez Rojas"
 format: html
 editor: visual
 number-sections: true
 embed-resources: true
+editor_options: 
+  chunk_output_type: console
 ---
 
 ------------------------------------------------------------------------
+
 ## Overview {#sec-overview}
-  The goals of this project are twofold. First, to determine the association between social and environmental modifiable risk factors and Alzheimer’s Disease (AD). The second goal of this project is to determine which risk factors best predict the development of AD.To meet these goals, I will use the National Alzheimer's Coordinating Center's (NACC) main dataset. I met with Dr. Adam Naj who shared several sources of data I could request online and I spoke with Dr. Christos Davatzikos who pointed me to several of his papers on machine learning modeling in the AD literature. Here is the link to my [final project GitHub repository](https://github.com/npr829/BMIN5030_Final_Project).
+
+Project goal:
+
+The goals of this project are twofold. First, to determine the association between social and environmental modifiable risk factors and Alzheimer’s Disease (AD). The second goal of this project is to determine which risk factors best predict the development of AD.To meet these goals, I will use the National Alzheimer's Coordinating Center's (NACC) main dataset. I met with Dr. Adam Naj who shared several sources of data I could request online and I spoke with Dr. Christos Davatzikos who pointed me to several of his papers on machine learning modeling in the AD literature. Here is the link to my [final project GitHub repository](https://github.com/npr829/BMIN5030_Final_Project).
+
+*Source of data* The data source for this study is from the National Alzheimer's Coordinating Center (NACC) (CITE). The NACC collects data from over 40 Alzheimer's Disease Research Centers (ADRCs) from the past 25 years, and it holds data from more than 56,000 participants (CITE). The NACC dataset includes data on: Longitudinal Neurocognitive & Clinical Phenotypes, Imaging, Genetic and Genomic, Neuropathology, Fluid Biomarker, and Pilot Data Streams (CITE).
 
 ## Introduction {#sec-introduction}
-  In their 2026 annual report, the Alzheimer’s Association estimated that 7.4 million Americans aged 65 or older are currently living with clinical Alzheimer’s dementia.1 The proportion of people living with Alzheimer’s dementia increases as age does in the United States (U.S.), with adults older than 85 accounting for over a third of people with Alzheimer’s dementia.1 Approximately 60% to 80% of dementia cases are caused by Alzheimer’s disease (AD), but researchers often merge AD, dementia, and mild cognitive impairment (MCI) when studying the disease.1 With the advancement of medical technology and a better understanding of the clinical presentations of AD, collapsing the disease into others in research can be a misrepresentation of AD specifically.1 Dementia is a syndrome (i.e., a set of symptoms), not a distinctive disease, so combining different types of diseases that caused dementia with AD-caused dementia makes it difficult to focus on treatments and research for AD.2
 
-  Alzheimer’s disease, a neurodegenerative disease, can be diagnosed with a combination of clinical and pathologic (i.e., biomarkers) measures[3]. Clinically, a patient must present with at least two changes in activities of daily living (e.g., amnesia, trouble understanding visual images, problems speaking words or writing, misplacing items, poor judgement, etc.), which is diagnosed via validated neuropsychological tests (e.g., MOCA test)[1,3]. A clinical diagnosis must be confirmed using a positron emission tomography (PET) scan or spinal tap to rule out other neurodegenerative diseases, and confirm the presence of protein beta-amyloid and twisted strands of protein tau in the brain [1,3]. Several risk factors for AD have been identified by researchers, often factors fall into two domains: non-modifiable and modifiable [1,4,5]. Non-modifiable risk factors for AD include age, genetics, and family history.1,4 As people age, the risk of AD also increases [1,4]. Several genes are associated with the increased risk of AD with the apolipoprotein E (APOE)-e4 gene having the strongest association with the risk of AD [1,4]. Family history has been associated with increased risk of AD, independently from having the APOE-e4 gene [1,5].
-  
-  Separately, several modifiable risk factors have been associated with AD and dementia [1,4,5]. In 2020, the Lancet Commission published 12 modifiable risk factors for AD collapsed with dementia (less education, head injury, physical inactivity, smoking, excessive alcohol consumption, hypertension, obesity, diabetes, hearing loss, depression, infrequent social contact, and air pollution) [6]. Since then, the Lancet has added newly identified risk factors and refined existing ones as researchers learn more about AD [6]. Previous studies have examined the association between these modifiable risk factors and dementia, and which risk factors may best predict the development of dementia [7,8]. However, these studies have either combined AD with other dementias or have focused on risk factors associated with dementia, and not specifically AD [7,8]. This study seeks to close that gap by examining which modifiable risk factors are associated with AD and which risk factors best predict the development AD.
+In their 2026 annual report, the Alzheimer’s Association estimated that 7.4 million Americans aged 65 or older are currently living with clinical Alzheimer’s dementia.1 The proportion of people living with Alzheimer’s dementia increases as age does in the United States (U.S.), with adults older than 85 accounting for over a third of people with Alzheimer’s dementia.1 Approximately 60% to 80% of dementia cases are caused by Alzheimer’s disease (AD), but researchers often merge AD, dementia, and mild cognitive impairment (MCI) when studying the disease.1 With the advancement of medical technology and a better understanding of the clinical presentations of AD, collapsing the disease into others in research can be a misrepresentation of AD specifically.1 Dementia is a syndrome (i.e., a set of symptoms), not a distinctive disease, so combining different types of diseases that caused dementia with AD-caused dementia makes it difficult to focus on treatments and research for AD.2
+
+Alzheimer’s disease, a neurodegenerative disease, can be diagnosed with a combination of clinical and pathologic (i.e., biomarkers) measures\[3\]. Clinically, a patient must present with at least two changes in activities of daily living (e.g., amnesia, trouble understanding visual images, problems speaking words or writing, misplacing items, poor judgement, etc.), which is diagnosed via validated neuropsychological tests (e.g., MoCA assessment)\[1,3\]. A clinical diagnosis must be confirmed using a positron emission tomography (PET) scan or spinal tap to rule out other neurodegenerative diseases, and confirm the presence of protein beta-amyloid and twisted strands of protein tau in the brain \[1,3\]. Several risk factors for AD have been identified by researchers, often factors fall into two domains: non-modifiable and modifiable \[1,4,5\]. Non-modifiable risk factors for AD include age, genetics, and family history.1,4 As people age, the risk of AD also increases \[1,4\]. Several genes are associated with the increased risk of AD with the apolipoprotein E (APOE)-e4 gene having the strongest association with the risk of AD \[1,4\]. Family history has been associated with increased risk of AD, independently from having the APOE-e4 gene \[1,5\].
+
+Separately, several modifiable risk factors have been associated with AD and dementia \[1,4,5\]. In 2020, the Lancet Commission published 12 modifiable risk factors for AD collapsed with dementia (less education, head injury, physical inactivity, smoking, excessive alcohol consumption, hypertension, obesity, diabetes, hearing loss, depression, infrequent social contact, and air pollution) \[6\]. Since then, the Lancet has added newly identified risk factors and refined existing ones as researchers learn more about AD \[6\]. Previous studies have examined the association between these modifiable risk factors and dementia, and which risk factors may best predict the development of dementia \[7,8\]. However, these studies have either combined AD with other dementias or have focused on risk factors associated with dementia, and not specifically AD \[7,8\]. This study seeks to close that gap by examining which modifiable risk factors are associated with AD and which risk factors best predict the development AD.
 
 ## Methods {#sec-methods}
 
-*Source of data* 
-  The data source for this study is from the National Alzheimer's Coordinating Center (NACC) (CITE). The NACC collects data from over 40 Alzheimer's Disease Research Centers (ADRCs) from the past 25 years, and it holds data from more than 56,000 participants (CITE). The NACC dataset includes data on: Longitudinal Neurocognitive & Clinical Phenotypes, Imaging, Genetic and Genomic, Neuropathology, Fluid Biomarker, and Pilot Data Streams (CITE).
+### Environment preparation
 
-*Study population*
+The data for this study was cleaned, analyzed, and reported using the R statistical programming language. We used the following libraries for this study: tidyverse, gtsummary, tidymodels, vip, ggplot2, and data.table:
 
+```{r libraries}
+library(tidyverse)
+library(gtsummary)
+library(tidymodels)
+library(vip)
+library(ggplot2)
+library(data.table)
+```
 
-*Analysis plan* 
-  To describe the study population, we report frequencies and proportions for categorical demographic and clinical characteristics and means with standard deviations for continuous characteristics.
+The main dataset for this study was the NACC's UDS. The majority of the cleaning was performed in a separate R script, called: "data_cleaning_20261205.R", which can be found in this project's repository:
+
+```{r data call}
+# using fread() for large data file:
+uds_df <- fread('/Users/natrojas/Library/CloudStorage/Box-Box/BMIN 5030 Final Project Data/analytic_df_20261206.csv') 
+```
+
+### Eligibility criteria
+
+Participants were eligible for this study if they did not receive a clinical diagnosis of MCI or dementia at their baseline study visit. The reasoning behind this exclusion criterion is that we wanted to identify participants who eventually develop AD to determine which risk factors may have contributed to this. However, people with MCI and dementia have already progressed in their disease state beyond AD. In addition to this, participants were excluded if they had a first-degree family history of cognitive impairment and if they had a high-risk combination of the APOE gene \[4\]. Family history and genetic makeup have been associated with increased risk of developing AD, so including these variables would have impacted the effect seen between modifiable risk factors and the development of AD, for that reason, we excluded these participants \[4,5,7\].
+
+```{r eligibility}
+######################### EXCLUSIONS ###########################################
+# exclusion criteria (MCI or dementia at baseline UDS visit):
+## NPR notes: long dataset so repeat IDs, want initial visits
+uds_df <- uds_df |> 
+  mutate(EXCLUD_CAT = case_when(
+    NACCIDEM == 8 ~ "Exclude",
+    NACCVNUM == 1 & (MCI == 1 | NACCIDEM == 8 | NACCIDEM == 1) ~ "Exclude",
+    NACCAPOE_BIN == "Positive" ~ "Exclude",
+    .default = "Do not exclude")) 
+
+##################### APPLYING EXCLUSIONS ######################################
+uds_df <- uds_df |> 
+  filter(EXCLUD_CAT != "Exclude") 
+
+# printing count eligible participants:
+uds_df |> 
+  count() |> 
+  print() #N = 113,840
+```
+
+### 
+
+*Analysis plan*
 
 Describe the data used and general methodological approach used to address the problem described in the @sec-introduction. Subsequently, incorporate full R code necessary to retrieve and clean data, and perform analysis. Be sure to include a description of code so that others (including your future self) can understand what you are doing and why.
 
 ## Results {#sec-results}
 
-After applying eligibility criteria, we had... **still working on this**
+### Study population description
+
+To describe the study population, we reported frequencies and proportions for categorical demographic and clinical characteristics and means with standard deviations for continuous characteristics. After applying eligibility criteria, we had 113,840 participants.
+
+```{r table 1}
+uds_df |> 
+  select(AGE_CAT, RACE_CAT,  NACCHISP_CAT, NACCSEX_CAT, AD_CAT, NACCEDULVL_CAT,
+         HEARING_CAT, HYPERCHO_CAT, NACCDEP_CAT, TBI_CAT,
+         EXRTIME_CAT, DIABETES_CAT, SMOKYRS_CAT,
+         HYPERTEN_CAT, OBESITY_CAT, ALCOHOL_CAT,
+         SOCISO_CAT, VISION_CAT, HEARING_CAT) |> 
+  tbl_summary() |> bold_labels() |> as_gt() |> 
+  gt::tab_header("Table 1: Demographic and Clinical Characteristics of Study Population")
+```
 
 Describe your results and include relevant tables, plots, and code/comments used to obtain them. You may refer to the @sec-methods as needed. End with a brief conclusion of your findings related to the question you set out to address. You can include references if you'd like, but this is not required.
 
@@ -43,11 +105,5 @@ Describe your results and include relevant tables, plots, and code/comments used
 This the conclusion. The @sec-results can be invoked here.
 
 ## References
-2026 Alzheimer’s disease facts and figures. Alzheimers Dement. 2026;22(4):e71345. doi:10.1002/alz.71345
-2.	What is Dementia? Symptoms, Causes & Treatment | alz.org. Alzheimer’s Association. Accessed December 6, 2026. https://www.alz.org/alzheimers-dementia/what-is-dementia
-3.	How Is Alzheimer’s Disease Diagnosed? National Institute on Aging. December 8, 2022. Accessed December 6, 2026. https://www.nia.nih.gov/health/alzheimers-symptoms-and-diagnosis/how-alzheimers-disease-diagnosed
-4.	Zhang XX, Tian Y, Wang ZT, Ma YH, Tan L, Yu JT. The Epidemiology of Alzheimer’s Disease Modifiable Risk Factors and Prevention. J Prev Alzheimers Dis. 2021;8(3):313-321. doi:10.14283/jpad.2021.15
-5.	A Armstrong R. Risk factors for Alzheimer’s disease. Folia Neuropathol. 2019;57(2):87-105. doi:10.5114/fn.2019.85929
-6.	Livingston G, Huntley J, Liu KY, et al. Dementia prevention, intervention, and care: 2024 report of the Lancet standing Commission. The Lancet. 2024;404(10452):572-628. doi:10.1016/S0140-6736(24)01296-0
-7.	Aschwanden D, Aichele S, Ghisletta P, et al. Predicting Cognitive Impairment and Dementia: A Machine Learning Approach. J Alzheimers Dis JAD. 2020;75(3):717-728. doi:10.3233/JAD-190967
-8.	Arnold D, Ferrari‐Souza JP, Barros RC, Bastiani MD, Zimmer ER, Borelli WV. A Stratified Machine Learning Evaluation of Risk Factors of Dementia Conversion. Alzheimers Dement. 2025;21(Suppl 6):e105523. doi:10.1002/alz70860_105523
+
+2026 Alzheimer’s disease facts and figures. Alzheimers Dement. 2026;22(4):e71345. doi:10.1002/alz.71345 2. What is Dementia? Symptoms, Causes & Treatment \| alz.org. Alzheimer’s Association. Accessed December 6, 2026. https://www.alz.org/alzheimers-dementia/what-is-dementia 3. How Is Alzheimer’s Disease Diagnosed? National Institute on Aging. December 8, 2022. Accessed December 6, 2026. https://www.nia.nih.gov/health/alzheimers-symptoms-and-diagnosis/how-alzheimers-disease-diagnosed 4. Zhang XX, Tian Y, Wang ZT, Ma YH, Tan L, Yu JT. The Epidemiology of Alzheimer’s Disease Modifiable Risk Factors and Prevention. J Prev Alzheimers Dis. 2021;8(3):313-321. doi:10.14283/jpad.2021.15 5. A Armstrong R. Risk factors for Alzheimer’s disease. Folia Neuropathol. 2019;57(2):87-105. doi:10.5114/fn.2019.85929 6. Livingston G, Huntley J, Liu KY, et al. Dementia prevention, intervention, and care: 2024 report of the Lancet standing Commission. The Lancet. 2024;404(10452):572-628. doi:10.1016/S0140-6736(24)01296-0 7. Aschwanden D, Aichele S, Ghisletta P, et al. Predicting Cognitive Impairment and Dementia: A Machine Learning Approach. J Alzheimers Dis JAD. 2020;75(3):717-728. doi:10.3233/JAD-190967 8. Arnold D, Ferrari‐Souza JP, Barros RC, Bastiani MD, Zimmer ER, Borelli WV. A Stratified Machine Learning Evaluation of Risk Factors of Dementia Conversion. Alzheimers Dement. 2025;21(Suppl 6):e105523. doi:10.1002/alz70860_105523

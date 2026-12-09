@@ -194,6 +194,69 @@ uds_df <- uds_df |>
 # uds_df |> 
 #   tbl_cross(VISION, VISION_CAT) # NPR reviewed
 
+# IMMEDIATE FAMILY HISTORY (for exclusions):
+uds_df <- uds_df |> 
+  mutate(NACCFAM_CAT = case_when(
+    NACCFAM == 0 ~ "No report of first-degree family history of CI",
+    NACCFAM == 1 ~ "Report of >= 1 first-degree family history of CI",
+    NACCFAM == 9 | NACCFAM < 0 ~ "Unknown/Not Assessed"))
+
+# APOE gene (for exclusions):
+uds_df <- uds_df |> 
+  mutate(NACCAPOE_CAT = case_when(
+    NACCAPOE == 1 ~ "Baseline/neutral reference genotype", #e3,e3
+    NACCAPOE == 2 ~ "Elevated risk of Alzheimer's disease", #e3,e4
+    NACCAPOE == 3 ~ "Lower risk of Alzheimer's disease", #e3, e2
+    NACCAPOE == 4 ~ "Highest genetic risk of Alzheimer's disease",
+    NACCAPOE == 5 ~ "Elevated risk of Alzheimer's disease",
+    NACCAPOE == 6 ~ "Lowest genetic risk of Alzheimer's disease",
+    .default = NA)) 
+
+# APOE gene binary:
+uds_df <- uds_df |> 
+  mutate(NACCAPOE_BIN = case_when(
+    NACCAPOE == 1 | NACCAPOE == 3 | NACCAPOE == 6 | NACCAPOE == 9 ~ "Negative",
+    NACCAPOE == 2 | NACCAPOE == 4 | NACCAPOE == 5 ~ "Positive",
+    .default = NA)) # exclude Positives
+
+############################# DEMOGRAPHICS #####################################
+# AGE:
+## first, checking distribution:
+# hist(uds_df$NACCAGEB) # a little left skewed, going to make categories
+uds_df <- uds_df |> 
+  mutate(AGE_CAT = case_when(
+    NACCAGEB < 65 ~ "<65",
+    NACCAGEB >= 65 & NACCAGEB <= 74 ~ "65-74",
+    NACCAGEB >= 75 & NACCAGEB <= 84 ~ "75-84",
+    NACCAGEB >= 85 ~ "85+",
+    .default = NA)) # NPR reviewed
+
+# RACE:
+uds_df <- uds_df |> 
+  mutate(RACE_CAT = case_when(
+    RACE == 1 ~ "White",
+    RACE == 2 ~ "Black or African American",
+    RACE == 3 ~ "American Indian or Alaska Native",
+    RACE == 4 ~ "Native Hawaiian or Other Pacific Islander",
+    RACE == 5 ~ "Asian",
+    RACE == 50 ~ "Other",
+    .default = NA))
+
+# HISPANIC:
+uds_df <- uds_df |> 
+  mutate(NACCHISP_CAT = case_when(
+    NACCHISP == 0 ~ "Not Hispanic",
+    NACCHISP == 1 ~ "Hispanic",
+    .default = NA))
+
+# SEX:
+uds_df <- uds_df |> 
+  mutate(NACCSEX_CAT = case_when(
+    NACCSEX == 1 ~ "Male",
+    NACCSEX == 2 ~ "Female",
+    NACCSEX == 8 ~ "Prefer not to answer",
+    .default = NA))
+
 
 ############################ OUTCOMES ##########################################
 # Alzheimer's diagnosis (outcome):
@@ -222,18 +285,5 @@ uds_df <- uds_df |>
     NACCIDEM == 8 ~ "Dementia at initial diagnosis",
     .default = NA))
 
-######################### EXCLUSIONS ###########################################
-# exclusion criteria (MCI or dementia at baseline UDS visit):
-## NPR notes: long dataset so repeat IDs, want initial visits
-uds_df <- uds_df |> 
-  mutate(EXCLUD_CAT = case_when(
-    NACCIDEM == 8 ~ "Exclude",
-    NACCVNUM == 1 & (MCI == 1 | NACCIDEM == 8 | NACCIDEM == 1) ~ "Exclude",
-    .default = "Do not exclude")) # exclude = 54,370 (25%)
-
-##################### APPLYING EXCLUSIONS ######################################
-uds_df <- uds_df |> 
-  filter(EXCLUD_CAT != "Exclude")
-
 # exporting analytic df:
-write_xlsx(uds_df, "/Users/natrojas/Library/CloudStorage/Box-Box/BMIN 5030 Final Project Data/analytic_df_20261206.xlsx", use_zip64 = TRUE)
+write.csv(uds_df, "/Users/natrojas/Library/CloudStorage/Box-Box/BMIN 5030 Final Project Data/analytic_df_20261206.csv")

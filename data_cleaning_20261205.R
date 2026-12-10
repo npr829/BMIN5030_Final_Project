@@ -259,17 +259,6 @@ uds_df <- uds_df |>
 
 
 ############################ OUTCOMES ##########################################
-# Alzheimer's diagnosis (outcome):
-uds_df <- uds_df |> 
-  mutate(AD_CAT = case_when(
-    NACCALZD == 0 ~ "No Alzheimer's Disease", # assessed & not etiologically diagnosed
-    NACCALZD == 1 ~ "Alzheimer's Disease", # etiological assessment
-    NACCALZD == 8 ~ "No signs of cognitive impairment",
-    .default = NA))
-# reviewing logic above:
-# uds_df |> 
-#   tbl_cross(NACCALZD, AD_CAT) # NPR reviewed
-
 # secondary outcomes:
 ## MCI (there are diff types, but just going to lump together for binary):
 uds_df <- uds_df |> 

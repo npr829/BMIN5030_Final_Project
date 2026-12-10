@@ -7,7 +7,7 @@ editor: visual
 number-sections: true
 embed-resources: true
 editor_options: 
-  chunk_output_type: console
+  chunk_output_type: inline
 ---
 
 ------------------------------------------------------------------------
@@ -32,15 +32,19 @@ Separately, several modifiable risk factors have been associated with AD and dem
 
 ### Environment preparation
 
-The data for this study was cleaned, analyzed, and reported using the R statistical programming language. We used the following libraries for this study: tidyverse, gtsummary, tidymodels, vip, ggplot2, and data.table:
+The data for this study was cleaned, analyzed, and reported using the R statistical programming language. We used the following libraries for this study: tidyverse, gtsummary, and data.table:
 
 ```{r libraries}
 library(tidyverse)
 library(gtsummary)
-library(tidymodels)
-library(vip)
+library(glmnet)
+library(randomForest)
 library(ggplot2)
 library(data.table)
+library(recipes)
+library(vip)
+library(xgboost)
+library(tidymodels)
 ```
 
 The main dataset for this study was the NACC's UDS. The majority of the cleaning was performed in a separate R script, called: "data_cleaning_20261205.R", which can be found in this project's repository:
@@ -75,10 +79,234 @@ uds_df |>
   print() #N = 113,840
 ```
 
-### 
+```{r ad diagnosis}
+# identifying when each participant gets AD, if they do:
+participant_level <- uds_df |> 
+  mutate(AD_VISIT = if_else(NACCALZP == 1, 1L, 0L))
+```
 
-*Analysis plan*
+```{r participant level df}
+participant_level <- participant_level |>
+  arrange(NACCID, NACCVNUM) |>
+  group_by(NACCID) |>
+  summarize(AD_CAT = max(AD_VISIT, na.rm = TRUE),
+    FIRST_AD_VISIT = ifelse(
+    any(AD_VISIT == 1, na.rm = TRUE),
+    min(NACCVNUM[AD_VISIT == 1], na.rm = TRUE), NA),
+    FIRST_AD_STAGE = NACCUDSD[which(AD_VISIT == 1)[1]],
+    .groups = "drop")
+```
 
+```{r baseline predictors df}
+# subsetting first visit (baseline) rows for each participant:
+baseline_df <- uds_df |> 
+  select(-AD_CAT) |> 
+  arrange(NACCID, NACCVNUM) |> 
+  group_by(NACCID) |> 
+  slice(1) |> 
+  ungroup() #N = 27,790
+
+# creating main analytic df:
+analysis_df <- baseline_df |> 
+  left_join(participant_level, by = "NACCID")
+
+# dropping AD cases at baseline:
+analysis_df <- analysis_df %>%
+ filter(!(AD_CAT == 1 & FIRST_AD_VISIT == 1))
+
+# picking predictors only:
+analysis_df <- analysis_df |> 
+  select(AGE_CAT, RACE_CAT,  NACCHISP_CAT, NACCSEX_CAT, AD_CAT, NACCEDULVL_CAT,
+         HEARING_CAT, HYPERCHO_CAT, NACCDEP_CAT, TBI_CAT,
+         EXRTIME_CAT, DIABETES_CAT, SMOKYRS_CAT,
+         HYPERTEN_CAT, OBESITY_CAT, ALCOHOL_CAT,
+         SOCISO_CAT, VISION_CAT, HEARING_CAT)
+```
+
+### Analysis plan
+
+1.  Split data (test data vs. training data)
+
+2.  Baseline logistic regression model
+
+3.  Supervised machine-learning approaches:
+
+    1.  Lasso
+
+    2.  Gradient boosted trees
+
+4.  Cross-validation
+
+### Prep for modeling: Data splitting
+In the first step, we split our main dataset into two sets: one for training ('train_df') and one for testing ('test_df'). We decided to split the data 75/25, where we used 75% of the original data to be the training data and 25% was set aside for the test data. For cross-validation, we created 5 folds using only the training data. 
+```{r data split}
+# setting seed for replication purposes:
+set.seed(31415)
+
+# making AD_CAT a factor:
+analysis_df <- analysis_df |> 
+  mutate(AD_CAT = factor(AD_CAT, levels = c(0,1),
+                         labels = c("No AD", "AD")))
+# splitting:
+uds_split <- initial_split(analysis_df, prop = 0.75, 
+                                strata = AD_CAT)
+
+# creating training dataset:
+uds_train <- training(uds_split)
+
+# test dataset:
+uds_test <- testing(uds_split)
+
+# 5 CV folds:
+uds_folds <- vfold_cv(uds_train, v = 5, strata = AD_CAT)
+```
+
+### Prep for modeling: Predictor preparation
+```{r predictor preparation}
+# making recipe:
+uds_recipe <- recipe(AD_CAT ~ ., data = uds_train) |> 
+  step_unknown(all_nominal_predictors()) |> 
+  step_dummy(all_nominal_predictors(), one_hot = FALSE) |> 
+  step_nzv(all_predictors()) |> 
+  step_corr(all_numeric_predictors(), threshold = 0.9) |> 
+  step_normalize(all_numeric_predictors())
+```
+
+```{r log reg}
+# running logistic regression:
+logreg_spec <- logistic_reg() |> 
+  set_engine("glm") 
+
+logreg_wf <- workflow() |> 
+  add_recipe(uds_recipe) |> 
+  add_model(logreg_spec)
+
+logreg_cv <- logreg_wf |> 
+  fit_resamples(uds_folds, control = 
+  control_resamples(save_pred = TRUE))
+
+collect_metrics(logreg_cv)
+```
+
+```{r lasso}
+# lasso:
+lasso_spec <- logistic_reg(penalty = tune(), mixture = 1) |> 
+  set_engine("glmnet")
+
+lasso_wf <- workflow() |> 
+  add_recipe(uds_recipe) |> 
+  add_model(lasso_spec)
+
+lasso_grid <- tibble(penalty= 10^seq(-4, -0.5, length.out = 20))
+
+lasso_tune <- lasso_wf |> 
+  tune_grid(uds_folds, grid = lasso_grid, metrics = 
+              metric_set(roc_auc))
+
+autoplot(lasso_tune)
+
+show_best(lasso_tune, metric = "roc_auc")
+select_best(lasso_tune, metric = "roc_auc")
+
+lasso_final_wf <- finalize_workflow(lasso_wf)
+
+lasso_1se <- select_by_one_std_err(lasso_tune, desc(penalty), metric = "roc_auc")
+lasso_1se
+
+lasso_final_wf <- finalize_workflow(lasso_wf, lasso_1se)
+
+lasso_cv <- lasso_final_wf |>
+  fit_resamples(uds_folds, control = control_resamples(save_pred = TRUE))
+
+collect_metrics(lasso_cv)
+```
+
+```{r gradient boosted trees}
+
+# creating GBT:
+xgb_spec <- boost_tree(trees = 200, tree_depth = 3,
+                       learn_rate = 0.05) |> 
+  set_engine("xgboost", event_level = "second") |> 
+  set_mode("classification")
+
+xgb_wf <- workflow() |> 
+  add_recipe(uds_recipe) |> 
+  add_model(xgb_spec)
+
+set.seed(31415)
+xgb_cv <- xgb_wf |> 
+  fit_resamples(uds_folds, control = 
+  control_resamples(save_pred = TRUE))
+
+collect_metrics(xgb_cv)
+```
+
+```{r testing}
+library(shapviz)
+
+# logistic regression
+logreg_fit <- fit(logreg_wf, uds_train)
+logreg_imp <- tidy(logreg_fit) |>
+  filter(term != "(Intercept)") |>
+  mutate(logreg_OR = exp(estimate),
+         logreg_rank = min_rank(desc(abs(estimate)))) |>
+  select(term, logreg_OR, logreg_p = p.value, logreg_rank)
+
+# lasso
+lasso_fit <- fit(lasso_final_wf, uds_train)
+lasso_imp <- tidy(lasso_fit) |>
+  filter(term != "(Intercept)", estimate != 0) |>
+  mutate(lasso_OR = exp(estimate),
+         lasso_rank = min_rank(desc(abs(estimate)))) |>
+  select(term, lasso_OR, lasso_rank)
+
+# boosting (SHAP)
+set.seed(31415)
+xgb_fit <- fit(xgb_wf, uds_train)
+X <- bake(extract_recipe(xgb_fit), uds_train,
+          all_predictors(), composition = "matrix")
+sv <- shapviz(extract_fit_engine(xgb_fit), X_pred = X, X = X)
+
+xgb_imp <- tibble(term = colnames(sv$S),
+                  mean_shap = colMeans(abs(sv$S))) |>
+  mutate(xgb_rank = min_rank(desc(mean_shap)))
+
+# combine
+all_imp <- xgb_imp |>
+  full_join(logreg_imp, by = "term") |>
+  full_join(lasso_imp, by = "term") |>
+  arrange(xgb_rank)
+
+x <- print(all_imp, n = 10)
+sv_importance(sv, kind = "beeswarm", max_display = 20)
+
+x
+```
+
+```{r cross validation}
+cv_results <- list(logistic = logreg_cv, lasso = lasso_cv,
+                boosting = xgb_cv)
+
+cv_metrics <- map(cv_results, collect_metrics) |>
+  bind_rows(.id = "model")
+
+cv_metrics |>
+  select(model, .metric, mean, std_err) |>
+  pivot_wider(names_from = .metric, values_from = c(mean, std_err))
+
+cv_preds <- map(cv_results, collect_predictions) |>
+  bind_rows(.id = "model")
+
+cv_preds |>
+  group_by(model) |>
+  roc_curve(AD_CAT, .pred_AD, event_level = "second") |>
+  autoplot()
+```
+
+```{r final eval}
+
+
+```
 Describe the data used and general methodological approach used to address the problem described in the @sec-introduction. Subsequently, incorporate full R code necessary to retrieve and clean data, and perform analysis. Be sure to include a description of code so that others (including your future self) can understand what you are doing and why.
 
 ## Results {#sec-results}
@@ -88,7 +316,7 @@ Describe the data used and general methodological approach used to address the p
 To describe the study population, we reported frequencies and proportions for categorical demographic and clinical characteristics and means with standard deviations for continuous characteristics. After applying eligibility criteria, we had 113,840 participants.
 
 ```{r table 1}
-uds_df |> 
+analysis_df |> 
   select(AGE_CAT, RACE_CAT,  NACCHISP_CAT, NACCSEX_CAT, AD_CAT, NACCEDULVL_CAT,
          HEARING_CAT, HYPERCHO_CAT, NACCDEP_CAT, TBI_CAT,
          EXRTIME_CAT, DIABETES_CAT, SMOKYRS_CAT,

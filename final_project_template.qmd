@@ -14,17 +14,36 @@ editor_options:
 
 ## Overview {#sec-overview}
 
-Project goal:
+**Project aim:** The primary aim of this project is to determine the association between social and environmental modifiable risk factors and Alzheimer’s Disease (AD). Additionally, this project seeks to determine which risk factors best predict the development of AD. This project leverages supervised machine learning methods to meet these aims.
 
-The goals of this project are twofold. First, to determine the association between social and environmental modifiable risk factors and Alzheimer’s Disease (AD). The second goal of this project is to determine which risk factors best predict the development of AD.To meet these goals, I will use the National Alzheimer's Coordinating Center's (NACC) main dataset. I met with Dr. Adam Naj who shared several sources of data I could request online and I spoke with Dr. Christos Davatzikos who pointed me to several of his papers on machine learning modeling in the AD literature. Here is the link to my [final project GitHub repository](https://github.com/npr829/BMIN5030_Final_Project).
+**Motivation:** There are approximately 7.4 million Americans aged 65 or older living with Alzheimer's dementia. The Lancet Commission identified 14 modifiable risk factors, that if intervened on, could reduce one's likelihood of developing Alzheimer's Disease (AD). Although genetic risk factors to AD may not be preventable, modifiable risk factors could reduce the number of Americans living with Alzheimer's dementia, which is a severe cognitive decline following the development of AD.
 
-*Source of data* The data source for this study is from the National Alzheimer's Coordinating Center (NACC) (CITE). The NACC collects data from over 40 Alzheimer's Disease Research Centers (ADRCs) from the past 25 years, and it holds data from more than 56,000 participants (CITE). The NACC dataset includes data on: Longitudinal Neurocognitive & Clinical Phenotypes, Imaging, Genetic and Genomic, Neuropathology, Fluid Biomarker, and Pilot Data Streams (CITE).
+**Data source:** The data source for this study comes from the [National Alzheimer's Coordinating Center (NACC)](https://www.naccdata.org/). The NACC collects data from over 40 Alzheimer's Disease Research Centers (ADRCs) from the past 25 years, and it stores data from more than 56,000 participants. The NACC dataset includes data on: Longitudinal Neurocognitive & Clinical Phenotypes, Imaging, Genetic and Genomic, Neuropathology, and Fluid Biomarker. For the purposes of this project, the Uniform Data Set (UDS) is primarily used. It combines demographic, health history, neurological exams, neuropsychological testing, and criteria-based clinical diagnoses.
+
+**Faculty consultations:**
+
+1.  **Dr. Adam Naj:** We met and he shared several data sources where I could request data online. We reviewed my research aims, and he suggested pursuing the data request form for NACC since it has a quick turnaround time and collaborates with students often.
+2.  **Dr. Christos Davatzikos:** We briefly exchanged emails where he pointed me to several of his papers that used supervised and unsupervised machine learning approaches, so I would get an idea on what has previously been done with AD data.
+
+**Analytic approach:**
+
+- Re-code social and environmental risk factors identified by the Lancet Commission into categories or binaries for analysis.
+- Apply exclusion criteria to develop analytic dataset. Subset dataset so variables only include outcome and exposure variables (i.e., risk factors).
+- Divide analytic dataset into two subsets: training data and testing data.
+- Train data using baseline multivariable logistic regression, LASSO, and gradient boosting forest trees.
+- Run cross validation to compare model performance.
+- Identify the variables that best predict AD.
+- Test the best performing model on the test data.
+
+**Final deliverable:** A step-by-step overview of the project's development and results.
+
+**GitHub Repository:** https://github.com/npr829/BMIN5030_Final_Project
 
 ## Introduction {#sec-introduction}
 
-In their 2026 annual report, the Alzheimer’s Association estimated that 7.4 million Americans aged 65 or older are currently living with clinical Alzheimer’s dementia.1 The proportion of people living with Alzheimer’s dementia increases as age does in the United States (U.S.), with adults older than 85 accounting for over a third of people with Alzheimer’s dementia.1 Approximately 60% to 80% of dementia cases are caused by Alzheimer’s disease (AD), but researchers often merge AD, dementia, and mild cognitive impairment (MCI) when studying the disease.1 With the advancement of medical technology and a better understanding of the clinical presentations of AD, collapsing the disease into others in research can be a misrepresentation of AD specifically.1 Dementia is a syndrome (i.e., a set of symptoms), not a distinctive disease, so combining different types of diseases that caused dementia with AD-caused dementia makes it difficult to focus on treatments and research for AD.2
+In their 2026 annual report, the Alzheimer’s Association estimated that 7.4 million Americans aged 65 or older are currently living with clinical Alzheimer’s dementia \[1\]. The proportion of people living with Alzheimer’s dementia increases as age does in the United States (U.S.), with adults older than 85 accounting for over a third of people with Alzheimer’s dementia \[1\]. Approximately 60% to 80% of dementia cases are caused by Alzheimer’s disease (AD), but researchers often merge AD, dementia, and mild cognitive impairment (MCI) when studying the disease \[1\]. With the advancement of medical technology and a better understanding of the clinical presentations of AD, collapsing the disease into others in research can be a misrepresentation of AD specifically \[1\]. Dementia is a syndrome (i.e., a set of symptoms), not a distinctive disease, so combining different types of diseases that caused dementia with AD-caused dementia makes it difficult to focus on treatments and research for AD \[2\].
 
-Alzheimer’s disease, a neurodegenerative disease, can be diagnosed with a combination of clinical and pathologic (i.e., biomarkers) measures\[3\]. Clinically, a patient must present with at least two changes in activities of daily living (e.g., amnesia, trouble understanding visual images, problems speaking words or writing, misplacing items, poor judgement, etc.), which is diagnosed via validated neuropsychological tests (e.g., MoCA assessment)\[1,3\]. A clinical diagnosis must be confirmed using a positron emission tomography (PET) scan or spinal tap to rule out other neurodegenerative diseases, and confirm the presence of protein beta-amyloid and twisted strands of protein tau in the brain \[1,3\]. Several risk factors for AD have been identified by researchers, often factors fall into two domains: non-modifiable and modifiable \[1,4,5\]. Non-modifiable risk factors for AD include age, genetics, and family history.1,4 As people age, the risk of AD also increases \[1,4\]. Several genes are associated with the increased risk of AD with the apolipoprotein E (APOE)-e4 gene having the strongest association with the risk of AD \[1,4\]. Family history has been associated with increased risk of AD, independently from having the APOE-e4 gene \[1,5\].
+Alzheimer’s disease, a neuro-degenerative disease, can be diagnosed with a combination of clinical and pathological (i.e., biomarkers) measures \[3\]. Clinically, a patient must present with at least two changes in activities of daily living (e.g., amnesia, trouble understanding visual images, problems speaking words or writing, misplacing items, poor judgement, etc.), which is diagnosed via validated neuro-psychological tests (e.g., MoCA assessment) \[1,3\]. A clinical diagnosis must be confirmed using a positron emission tomography (PET) scan or spinal tap to rule out other neurodegenerative diseases, and confirm the presence of protein beta-amyloid and twisted strands of protein tau in the brain \[1,3\]. Several risk factors for AD have been identified by researchers, often factors fall into two domains: non-modifiable and modifiable \[1,4,5\]. Non-modifiable risk factors for AD include age, genetics, and family history.1,4 As people age, the risk of AD also increases \[1,4\]. Several genes are associated with the increased risk of AD with the apolipoprotein E (APOE)-e4 gene having the strongest association with the risk of AD \[1,4\]. Family history has been associated with increased risk of AD, independently from having the APOE-e4 gene \[1,5\].
 
 Separately, several modifiable risk factors have been associated with AD and dementia \[1,4,5\]. In 2020, the Lancet Commission published 12 modifiable risk factors for AD collapsed with dementia (less education, head injury, physical inactivity, smoking, excessive alcohol consumption, hypertension, obesity, diabetes, hearing loss, depression, infrequent social contact, and air pollution) \[6\]. Since then, the Lancet has added newly identified risk factors and refined existing ones as researchers learn more about AD \[6\]. Previous studies have examined the association between these modifiable risk factors and dementia, and which risk factors may best predict the development of dementia \[7,8\]. However, these studies have either combined AD with other dementias or have focused on risk factors associated with dementia, and not specifically AD \[7,8\]. This study seeks to close that gap by examining which modifiable risk factors are associated with AD and which risk factors best predict the development AD.
 
@@ -32,9 +51,10 @@ Separately, several modifiable risk factors have been associated with AD and dem
 
 ### Environment preparation
 
-The data for this study was cleaned, analyzed, and reported using the R statistical programming language. We used the following libraries for this study: tidyverse, gtsummary, and data.table:
+The data for this study was cleaned, analyzed, and reported using the R statistical programming language. We used the following libraries for this project:
 
 ```{r libraries}
+# loading necessary libs:
 library(tidyverse)
 library(gtsummary)
 library(glmnet)
@@ -45,6 +65,8 @@ library(recipes)
 library(vip)
 library(xgboost)
 library(tidymodels)
+library(labelled)
+library(shapviz)
 ```
 
 The main dataset for this study was the NACC's UDS. The majority of the cleaning was performed in a separate R script, called: "data_cleaning_20261205.R", which can be found in this project's repository:
@@ -56,7 +78,7 @@ uds_df <- fread('/Users/natrojas/Library/CloudStorage/Box-Box/BMIN 5030 Final Pr
 
 ### Eligibility criteria
 
-Participants were eligible for this study if they did not receive a clinical diagnosis of MCI or dementia at their baseline study visit. The reasoning behind this exclusion criterion is that we wanted to identify participants who eventually develop AD to determine which risk factors may have contributed to this. However, people with MCI and dementia have already progressed in their disease state beyond AD. In addition to this, participants were excluded if they had a first-degree family history of cognitive impairment and if they had a high-risk combination of the APOE gene \[4\]. Family history and genetic makeup have been associated with increased risk of developing AD, so including these variables would have impacted the effect seen between modifiable risk factors and the development of AD, for that reason, we excluded these participants \[4,5,7\].
+Participants were eligible for this study if they did not receive a clinical diagnosis of AD, MCI or dementia at their baseline study visit. The reasoning behind this exclusion criterion is that we wanted to identify participants who eventually develop AD to determine which risk factors may have contributed to this. However, people with MCI and dementia have already progressed in their disease state beyond AD.
 
 ```{r eligibility}
 ######################### EXCLUSIONS ###########################################
@@ -66,7 +88,6 @@ uds_df <- uds_df |>
   mutate(EXCLUD_CAT = case_when(
     NACCIDEM == 8 ~ "Exclude",
     NACCVNUM == 1 & (MCI == 1 | NACCIDEM == 8 | NACCIDEM == 1) ~ "Exclude",
-    NACCAPOE_BIN == "Positive" ~ "Exclude",
     .default = "Do not exclude")) 
 
 ##################### APPLYING EXCLUSIONS ######################################
@@ -76,16 +97,28 @@ uds_df <- uds_df |>
 # printing count eligible participants:
 uds_df |> 
   count() |> 
-  print() #N = 113,840
+  print() #N = 164,165
 ```
+
+### Analytic dataset build:
+
+We learned from the data dictionary and handling the data that the dataset was long formatted so participants had multiple rows with differing column data for each visit occurrence. Since we wanted to create an outcome variable where the participant either got the outcome or they did not (binary), we first identified whether a person received the outcome (i.e., developed AD) at any visit.
 
 ```{r ad diagnosis}
 # identifying when each participant gets AD, if they do:
 participant_level <- uds_df |> 
   mutate(AD_VISIT = if_else(NACCALZP == 1, 1L, 0L))
+
+# how many had a visit where AD was diagnosed:
+participant_level |> 
+  select(AD_VISIT) |> 
+  tbl_summary() # AD count = 31,740
 ```
 
+Then, we collapsed the data into one row per participant so as to not double count participants.
+
 ```{r participant level df}
+# collapsing to one row per participant:
 participant_level <- participant_level |>
   arrange(NACCID, NACCVNUM) |>
   group_by(NACCID) |>
@@ -97,6 +130,8 @@ participant_level <- participant_level |>
     .groups = "drop")
 ```
 
+We were interested in establishing temporality using longitudinal data when available. Since we excluded participants who already had an AD diagnosis, we used the baseline visit to establish exposure statues, and then any visit following baseline, would fall into the follow-up period where the participant could get the outcome. Following this prep, we created the final analytic dataset.
+
 ```{r baseline predictors df}
 # subsetting first visit (baseline) rows for each participant:
 baseline_df <- uds_df |> 
@@ -107,48 +142,85 @@ baseline_df <- uds_df |>
   ungroup() #N = 27,790
 
 # creating main analytic df:
-analysis_df <- baseline_df |> 
+analytic_df <- baseline_df |> 
   left_join(participant_level, by = "NACCID")
 
 # dropping AD cases at baseline:
-analysis_df <- analysis_df %>%
+analytic_df <- analytic_df |> 
  filter(!(AD_CAT == 1 & FIRST_AD_VISIT == 1))
 
-# picking predictors only:
-analysis_df <- analysis_df |> 
+# picking predictors only for descriptives:
+analytic_df <- analytic_df |> 
   select(AGE_CAT, RACE_CAT,  NACCHISP_CAT, NACCSEX_CAT, AD_CAT, NACCEDULVL_CAT,
          HEARING_CAT, HYPERCHO_CAT, NACCDEP_CAT, TBI_CAT,
          EXRTIME_CAT, DIABETES_CAT, SMOKYRS_CAT,
          HYPERTEN_CAT, OBESITY_CAT, ALCOHOL_CAT,
-         SOCISO_CAT, VISION_CAT, HEARING_CAT)
+         SOCISO_CAT, VISION_CAT, HEARING_CAT, NACCFAM_CAT, NACCAPOE_BIN)
+
+# model for modeling:
+final_df <- analytic_df |> 
+  select(AGE_CAT, AD_CAT, NACCEDULVL_CAT,
+         HEARING_CAT, HYPERCHO_CAT, NACCDEP_CAT, TBI_CAT,
+         EXRTIME_CAT, DIABETES_CAT, SMOKYRS_CAT,
+         HYPERTEN_CAT, OBESITY_CAT, ALCOHOL_CAT,
+         SOCISO_CAT, VISION_CAT, HEARING_CAT, NACCFAM_CAT, NACCAPOE_BIN)
 ```
 
-### Analysis plan
+We created labels to add to variables we would be reporting on.
 
-1.  Split data (test data vs. training data)
+```{r labels, echo=FALSE}
+# adding labels for tables:
+var_label(analytic_df) <- list(
+  AGE_CAT = "Age Category",
+  RACE_CAT = "Race Category",
+  NACCHISP_CAT = "Hispanic/Latino",
+  NACCSEX_CAT = "Sex",
+  AD_CAT = "Alzheimer's Disease Diagnosis",
+  NACCEDULVL_CAT = "Education Level",
+  HEARING_CAT = "Hearing Loss",
+  HYPERCHO_CAT = "Hypercholesterolemia Diagnosis",
+  NACCDEP_CAT = "Depression Diagnosis",
+  TBI_CAT = "History of Traumatic Brain Injury",
+  EXRTIME_CAT = "Exercise Time",
+  DIABETES_CAT = "Diabetes Diagnosis",
+  SMOKYRS_CAT = "Smoker Status",
+  HYPERTEN_CAT = "Hypertension Diagnosis",
+  OBESITY_CAT = "Obesity (using BMI)",
+  ALCOHOL_CAT = "Excessive Alcohol Use",
+  SOCISO_CAT = "Social Isolation",
+  VISION_CAT = "Vision Loss",
+  NACCFAM_CAT = "Family history of AD",
+  NACCAPOE_BIN = "APOE Genetic Risk of AD")
+```
 
-2.  Baseline logistic regression model
+### Final data cleaning steps: Recoding missingness:
 
-3.  Supervised machine-learning approaches:
+Importantly, there was high missingness in: Exercise Time, Obesity, and Social Isolation. This is largely due to the fact that the NACC's UDS combines data from across all versions of the studies (V1.0 - V4.0). Participants enrolled in earlier years did not have the opportunity to answer questions developed and asked in later versions. Rather than imputing data that had \>80% missinginess, and given the missiningness falls into missing completely at random, a complete case analysis was warranted. However, when originally performed, all rows had at least one column with missing data. Given this, we decided to drop high missing variables instead. Only variables that had \>80% missinginess were dropped. Unfortunately, this did limit the number of predictors we used, but it also prevented us from falsifying data (i.e., multiple imputation) with such high missingness, and it prevented us from losing all observations (from missingness in rows).
 
-    1.  Lasso
+```{r missingness}
+# dropping cols that have > 80% missingness:
+analytic_df <- analytic_df |> 
+  select(-EXRTIME_CAT, -OBESITY_CAT, -SOCISO_CAT) # all had >80% missingness
 
-    2.  Gradient boosted trees
-
-4.  Cross-validation
+# final df:
+final_df <- final_df |> 
+  select(-EXRTIME_CAT, -OBESITY_CAT, -SOCISO_CAT)
+```
 
 ### Prep for modeling: Data splitting
-In the first step, we split our main dataset into two sets: one for training ('train_df') and one for testing ('test_df'). We decided to split the data 75/25, where we used 75% of the original data to be the training data and 25% was set aside for the test data. For cross-validation, we created 5 folds using only the training data. 
+
+After we created the analytic dataset, we split our main dataset into two sets: one for training ('train_df') and one for testing ('test_df'). We decided to split the data 75/25, where we used 75% of the original data to be the training data and 25% was set aside for the test data. For cross-validation, we created 5 folds using only the training data.
+
 ```{r data split}
 # setting seed for replication purposes:
 set.seed(31415)
 
 # making AD_CAT a factor:
-analysis_df <- analysis_df |> 
+final_df <- final_df |> 
   mutate(AD_CAT = factor(AD_CAT, levels = c(0,1),
                          labels = c("No AD", "AD")))
 # splitting:
-uds_split <- initial_split(analysis_df, prop = 0.75, 
+uds_split <- initial_split(final_df, prop = 0.75, 
                                 strata = AD_CAT)
 
 # creating training dataset:
@@ -162,17 +234,40 @@ uds_folds <- vfold_cv(uds_train, v = 5, strata = AD_CAT)
 ```
 
 ### Prep for modeling: Predictor preparation
+
+After creating the training and testing datasets, we created the recipe that will be applied to the models we train. For all NAs found in categorical predictors, the recipe converts them into "unknown". All categorical predictors are turned into binary variables. Predictors that have variance close to zero are removed.
+
 ```{r predictor preparation}
 # making recipe:
-uds_recipe <- recipe(AD_CAT ~ ., data = uds_train) |> 
-  step_unknown(all_nominal_predictors()) |> 
-  step_dummy(all_nominal_predictors(), one_hot = FALSE) |> 
-  step_nzv(all_predictors()) |> 
-  step_corr(all_numeric_predictors(), threshold = 0.9) |> 
-  step_normalize(all_numeric_predictors())
+uds_recipe <- recipe(AD_CAT ~ ., data = uds_train) |>
+step_unknown(all_nominal_predictors()) |>
+step_dummy(all_nominal_predictors()) |>
+step_rm(contains("Unknown"), contains("Not.Available")) |>
+step_nzv(all_predictors())
 ```
 
-```{r log reg}
+## Results {#sec-results}
+
+### Study population description
+
+To describe the study population, we reported frequencies and proportions for categorical demographic and clinical characteristics. After applying eligibility criteria, we had 35,253 participants. Among eligible participants, 22% had an AD diagnosis following their baseline visit. Notably, most participants were Non-Hispanic White (76%), female (61%), had hearing loss (74%), were smokers (84%), and had a family history of AD (51%).
+
+```{r table 1}
+analytic_df |> 
+  select(AGE_CAT, RACE_CAT,  NACCHISP_CAT, NACCSEX_CAT, AD_CAT, NACCEDULVL_CAT,
+         HEARING_CAT, HYPERCHO_CAT, NACCDEP_CAT, TBI_CAT, 
+         DIABETES_CAT, SMOKYRS_CAT,
+         HYPERTEN_CAT, ALCOHOL_CAT, VISION_CAT, HEARING_CAT, 
+         NACCFAM_CAT, NACCAPOE_BIN) |> 
+  tbl_summary() |> bold_labels() |> as_gt() |> 
+  gt::tab_header("Table 1: Demographic and Clinical Characteristics of Study Population")
+```
+
+### Baseline logistic regression:
+
+The table below shows the accuracy, brier class, and receiver operator characteristic (ROC) area under the curve (AUC) results of the baseline logistic regression model across the five folds. In terms of accuracy, the model correctly classified about 78% of participants as either having the outcome (i.e., AD) or not. The low standard error shows consistent findings across the five folds. Since only 22% of my study population had AD, the model could always predict no AD and get close to 80% accuracy. Given this, we are most interested in examining the results of the ROC-AUC. Here, we saw an ROC-AUC of 70%, which shows that the model does a decent job of classifying AD from no AD.
+
+```{r baseline log reg}
 # running logistic regression:
 logreg_spec <- logistic_reg() |> 
   set_engine("glm") 
@@ -188,7 +283,11 @@ logreg_cv <- logreg_wf |>
 collect_metrics(logreg_cv)
 ```
 
-```{r lasso}
+### LASSO model:
+
+The second model we used was the Least Absolute Shrinkage and Selection Operator (LASSO) model. This method adds penalties to the coefficients that are large. First, we plotted the penalties against the ROC-AUC and found that the model performs consistently well up to 1e-02, and then the penalties start impacting the ROC-AUC.
+
+```{r LASSO plot}
 # lasso:
 lasso_spec <- logistic_reg(penalty = tune(), mixture = 1) |> 
   set_engine("glmnet")
@@ -202,16 +301,17 @@ lasso_grid <- tibble(penalty= 10^seq(-4, -0.5, length.out = 20))
 lasso_tune <- lasso_wf |> 
   tune_grid(uds_folds, grid = lasso_grid, metrics = 
               metric_set(roc_auc))
-
+# plotting:
 autoplot(lasso_tune)
+```
 
+The penalty that was selected as the best penalty was 0.001274275. To highlight metrics, we saw that the ROC-AUC is 69.9%, which is slightly lower than the baseline logistic regression model.
+
+```{r lasso results}
 show_best(lasso_tune, metric = "roc_auc")
 select_best(lasso_tune, metric = "roc_auc")
 
-lasso_final_wf <- finalize_workflow(lasso_wf)
-
 lasso_1se <- select_by_one_std_err(lasso_tune, desc(penalty), metric = "roc_auc")
-lasso_1se
 
 lasso_final_wf <- finalize_workflow(lasso_wf, lasso_1se)
 
@@ -221,8 +321,11 @@ lasso_cv <- lasso_final_wf |>
 collect_metrics(lasso_cv)
 ```
 
-```{r gradient boosted trees}
+### Gradient Boosting Decision Trees:
 
+For the final model, we trained our data using gradient boosted decision trees. This method builds new trees based on fixing errors from previous trees. Metrics show that the model had a slightly higher ROC-AUC than the baseline regression model and the LASSO model at 71%.
+
+```{r gradient boosted trees}
 # creating GBT:
 xgb_spec <- boost_tree(trees = 200, tree_depth = 3,
                        learn_rate = 0.05) |> 
@@ -241,49 +344,12 @@ xgb_cv <- xgb_wf |>
 collect_metrics(xgb_cv)
 ```
 
-```{r testing}
-library(shapviz)
+### Comparing models:
 
-# logistic regression
-logreg_fit <- fit(logreg_wf, uds_train)
-logreg_imp <- tidy(logreg_fit) |>
-  filter(term != "(Intercept)") |>
-  mutate(logreg_OR = exp(estimate),
-         logreg_rank = min_rank(desc(abs(estimate)))) |>
-  select(term, logreg_OR, logreg_p = p.value, logreg_rank)
+We took the average of the logistic, lasso, and boosting models to determine which model overall performs the best. The table below shows that the logistic regression performs slightly better than the LASSO model. Since the metrics between the logistic regression and the boosting model do not vary, we selected to use the logistic regression on the test data since it is less computational heavy.
 
-# lasso
-lasso_fit <- fit(lasso_final_wf, uds_train)
-lasso_imp <- tidy(lasso_fit) |>
-  filter(term != "(Intercept)", estimate != 0) |>
-  mutate(lasso_OR = exp(estimate),
-         lasso_rank = min_rank(desc(abs(estimate)))) |>
-  select(term, lasso_OR, lasso_rank)
-
-# boosting (SHAP)
-set.seed(31415)
-xgb_fit <- fit(xgb_wf, uds_train)
-X <- bake(extract_recipe(xgb_fit), uds_train,
-          all_predictors(), composition = "matrix")
-sv <- shapviz(extract_fit_engine(xgb_fit), X_pred = X, X = X)
-
-xgb_imp <- tibble(term = colnames(sv$S),
-                  mean_shap = colMeans(abs(sv$S))) |>
-  mutate(xgb_rank = min_rank(desc(mean_shap)))
-
-# combine
-all_imp <- xgb_imp |>
-  full_join(logreg_imp, by = "term") |>
-  full_join(lasso_imp, by = "term") |>
-  arrange(xgb_rank)
-
-x <- print(all_imp, n = 10)
-sv_importance(sv, kind = "beeswarm", max_display = 20)
-
-x
-```
-
-```{r cross validation}
+```{r comparing models}
+# comparing models:
 cv_results <- list(logistic = logreg_cv, lasso = lasso_cv,
                 boosting = xgb_cv)
 
@@ -293,7 +359,12 @@ cv_metrics <- map(cv_results, collect_metrics) |>
 cv_metrics |>
   select(model, .metric, mean, std_err) |>
   pivot_wider(names_from = .metric, values_from = c(mean, std_err))
+```
 
+Afterward, we plotted cross-validated ROC curves for each model. As you can see visually, the models are very similar, and very much overlapping. This confirms our choice in using the logistic regression model, there were no distinctive differences across the models' performances.
+
+```{r cv plot}
+# plotting cross validation
 cv_preds <- map(cv_results, collect_predictions) |>
   bind_rows(.id = "model")
 
@@ -303,35 +374,93 @@ cv_preds |>
   autoplot()
 ```
 
-```{r final eval}
+The top five predictors we identified included age, actively having hypertension, and actively having a diabetes diagnosis (see below). Although the highest age (85+) having a 7 times higher odds of developing AD was not surprising, the remaining risk factors were. Actively having hypertension and diabetes showed to be protective from AD. All results were statistically significant.
 
+```{r top 5 predictors}
+# full training data fitted for log reg:
+logreg_fit <- fit(logreg_wf, uds_train)
 
+logreg_imp <- tidy(logreg_fit) |>
+  filter(term != "(Intercept)") |>
+  mutate(
+    logreg_OR   = exp(estimate),          
+    logreg_rank = min_rank(desc(abs(estimate))) 
+  ) |>
+  select(term, logreg_OR, logreg_p = p.value, logreg_rank) |>
+  arrange(logreg_rank)
+
+# identifying top 5 predictors:
+logreg_imp |> slice_head(n = 5)
+
+# vars that were adjusted for that need to be removed:
+adjustment_vars <- c("NACCAPOE_BIN_Positive", "NACCFAM_CAT_Report.of....1.first.degree.family.history.of.CI")
+
+# excluding vars i adjusted for (genetic risk factors):
+logreg_imp |>
+  filter(!term %in% adjustment_vars) |>
+  slice_head(n = 5)
 ```
-Describe the data used and general methodological approach used to address the problem described in the @sec-introduction. Subsequently, incorporate full R code necessary to retrieve and clean data, and perform analysis. Be sure to include a description of code so that others (including your future self) can understand what you are doing and why.
 
-## Results {#sec-results}
+### Final evaluation: Applying model on test data
 
-### Study population description
+On the test set, we see a slightly higher accuracy (78%) and ROC-AUC (71%) compared to the training metrics.
 
-To describe the study population, we reported frequencies and proportions for categorical demographic and clinical characteristics and means with standard deviations for continuous characteristics. After applying eligibility criteria, we had 113,840 participants.
+```{r final eval on test set}
+# evaluate on test set:
+logreg_final_fit <- last_fit(logreg_wf, uds_split)
 
-```{r table 1}
-analysis_df |> 
-  select(AGE_CAT, RACE_CAT,  NACCHISP_CAT, NACCSEX_CAT, AD_CAT, NACCEDULVL_CAT,
-         HEARING_CAT, HYPERCHO_CAT, NACCDEP_CAT, TBI_CAT,
-         EXRTIME_CAT, DIABETES_CAT, SMOKYRS_CAT,
-         HYPERTEN_CAT, OBESITY_CAT, ALCOHOL_CAT,
-         SOCISO_CAT, VISION_CAT, HEARING_CAT) |> 
-  tbl_summary() |> bold_labels() |> as_gt() |> 
-  gt::tab_header("Table 1: Demographic and Clinical Characteristics of Study Population")
+# metrics:
+collect_metrics(logreg_final_fit)
 ```
 
-Describe your results and include relevant tables, plots, and code/comments used to obtain them. You may refer to the @sec-methods as needed. End with a brief conclusion of your findings related to the question you set out to address. You can include references if you'd like, but this is not required.
+The ROC curve shows very consistent findings to what we found in the training metrics.
+
+```{r roc curve on test set}
+# ROC curve on test set:
+collect_predictions(logreg_final_fit) |>
+  roc_curve(AD_CAT, .pred_AD, event_level = "second") |>
+  autoplot() +
+  labs(title = "Logistic Regression ROC Curve — Test Set")
+```
+
+On the test set, we saw consistent results with what we found in the training dataset. We originally excluded genetic risk factors to avoid the models from using them as predictors. However, following the BMIN class presentation, the professor suggested I adjust for these variables instead. Now, the results include the genetic risk factors in the top 5 list of predictors. Unfortunately, this does not answer the research question. So, I printed the top 7 variables, to account for the two that should not be included.
+
+```{r sorting coefficients on test set}
+# Extract final model:
+logreg_final_model <- extract_fit_parsnip(logreg_final_fit)
+
+# Coefficients sorted by importance:
+tidy(logreg_final_model) |>
+  filter(term != "(Intercept)") |>
+  mutate(OR = exp(estimate)) |>              
+  arrange(desc(abs(estimate))) |>            
+  print(n = 7)               
+```
 
 ## Conclusion
 
-This the conclusion. The @sec-results can be invoked here.
+In this project using supervised machine learning methods, we found that the 10 modifiable risk factors we investigated can predict the probability of developing AD or not (about 71% ROC-AUC). The best predictors for developing AD included: Ages over 65 (specifically 85+), actively having hypertension, and actively having diabetes. The last two predictors were protective factors for developing AD, and should be further investigated since these results were surprising to see. In the future, a sensitivity analysis should be performed where variables with \>60% missingness are removed to determine whether missingness is driving these results. Another sensitivity analysis should be performed where genetic risk factors are excluded from the training and testing datasets. There are limitations to this project. First, there is the potential for unmeasured confounding. With more time, perhaps more co-variates could be identified in the extensive NACC UDS. Another limitation could be that there was data leakage across training and testing sets throughout the analysis. However, this risk is minimal since the test set was only evaluated once, participants did not cross over in sets, and distribution of outcome was pretty randomly distributed. Thus, the results of this project are robust. Future iterations of this project should include the sensitivity analyses and should consider other variables in the full UDS.
+
+## Acknowledgements
+
+The NACC database is funded by NIA/NIH Grant U24 AG072122. NACC data are contributed by the NIA-funded ADRCs: P30 AG062429 (PI James Brewer, MD, PhD), P30 AG066468 (PI Oscar Lopez, MD), P30 AG062421 (PI Teresa Gomez-Isla, MD), P30 AG066509 (PI Thomas Grabowski, MD), P30 AG066514 (PI Mary Sano, PhD), P30 AG066530 (PI Helena Chui, MD, Arthur Toga, PhD), P30 AG066507 (PI Marilyn Albert, PhD), P30 AG066444 (PI David Holtzman, MD), P30 AG066518 (PIs Lisa Silbert, MD, Kevin Duff, PhD), P30 AG066512 (PI Thomas Wisniewski, MD), P30 AG066462 (PI Scott Small, MD), P30 AG072979 (PI David Wolk, MD), P30 AG072972 (PIs Charles DeCarli, MD, Rachel Whitmer, PhD), P30 AG072976 (PI Andrew Saykin, PsyD), P30 AG072975 (PI Julie Schneider, MD, MS), P30 AG072978 (PI Ann McKee, MD), P30 AG072977 (PI Robert Vassar, PhD), P30 AG066519 (PI Joshua Grill, PhD), P30 AG062677 (PIs Brad Boeve, MD, Ronald Petersen, MD, PhD), P30 AG079280 (PI Jessica Langbaum, PhD), P30 AG062422 (PI Gil Rabinovici, MD), P30 AG066511 (PI Allan Levey, MD, PhD), P30 AG072946 (PI Linda Van Eldik, PhD), P30 AG062715 (PI Sanjay Asthana, MD, FRCP), P30 AG072973 (PI Russell Swerdlow, MD), P30 AG066506 (PIs Glenn Smith, PhD, ABPP, David Lowenstein, PhD, Ranjan Duara, MD), P30 AG066508 (PIs Stephen Strittmatter, MD, PhD, Christopher Van Dyck, MD), P30 AG066515 (PI Victor Henderson, MD, MS), P30 AG072947 (PI Suzanne Craft, PhD), P30 AG072931 (PI Henry Paulson, MD, PhD), P30 AG066546 (PIs Sudha Seshadri, MD, Gladys Maestre, MD, PhD), P30 AG086401 (PI Erik Roberson, MD, PhD), P30 AG086404 (PI Gary Rosenberg, MD), P30 AG086403 (PI Angela Jefferson, PhD), P30 AG072958 (PIs Heather Whitson, MD, Gwenn Garden, MD, PhD), P30 AG072959 (PI Jagan Pillai, MD, PhD), P30 AG092752 (Ihab Hajjar, MD, MS).
+
+While this particular project was intended for class purposes only and not funded, we are grateful for the NACC due to the ease in which data could be requested and access. Additionally, the [data dictionary](https://files.alz.washington.edu/documentation/uds4-rdd.pdf) was extensive and clear.
 
 ## References
 
-2026 Alzheimer’s disease facts and figures. Alzheimers Dement. 2026;22(4):e71345. doi:10.1002/alz.71345 2. What is Dementia? Symptoms, Causes & Treatment \| alz.org. Alzheimer’s Association. Accessed December 6, 2026. https://www.alz.org/alzheimers-dementia/what-is-dementia 3. How Is Alzheimer’s Disease Diagnosed? National Institute on Aging. December 8, 2022. Accessed December 6, 2026. https://www.nia.nih.gov/health/alzheimers-symptoms-and-diagnosis/how-alzheimers-disease-diagnosed 4. Zhang XX, Tian Y, Wang ZT, Ma YH, Tan L, Yu JT. The Epidemiology of Alzheimer’s Disease Modifiable Risk Factors and Prevention. J Prev Alzheimers Dis. 2021;8(3):313-321. doi:10.14283/jpad.2021.15 5. A Armstrong R. Risk factors for Alzheimer’s disease. Folia Neuropathol. 2019;57(2):87-105. doi:10.5114/fn.2019.85929 6. Livingston G, Huntley J, Liu KY, et al. Dementia prevention, intervention, and care: 2024 report of the Lancet standing Commission. The Lancet. 2024;404(10452):572-628. doi:10.1016/S0140-6736(24)01296-0 7. Aschwanden D, Aichele S, Ghisletta P, et al. Predicting Cognitive Impairment and Dementia: A Machine Learning Approach. J Alzheimers Dis JAD. 2020;75(3):717-728. doi:10.3233/JAD-190967 8. Arnold D, Ferrari‐Souza JP, Barros RC, Bastiani MD, Zimmer ER, Borelli WV. A Stratified Machine Learning Evaluation of Risk Factors of Dementia Conversion. Alzheimers Dement. 2025;21(Suppl 6):e105523. doi:10.1002/alz70860_105523
+1.         2026 Alzheimer’s disease facts and figures. *Alzheimers Dement*. 2026;22(4):e71345. doi:10.1002/alz.71345
+
+2.         What is Dementia? Symptoms, Causes & Treatment \| alz.org. Alzheimer’s Association. Accessed December 6, 2026. https://www.alz.org/alzheimers-dementia/what-is-dementia
+
+3.         How Is Alzheimer’s Disease Diagnosed? National Institute on Aging. December 8, 2022. Accessed December 6, 2026. https://www.nia.nih.gov/health/alzheimers-symptoms-and-diagnosis/how-alzheimers-disease-diagnosed
+
+4.         Zhang XX, Tian Y, Wang ZT, Ma YH, Tan L, Yu JT. The Epidemiology of Alzheimer’s Disease Modifiable Risk Factors and Prevention. *J Prev Alzheimers Dis*. 2021;8(3):313-321. doi:10.14283/jpad.2021.15
+
+5.         A Armstrong R. Risk factors for Alzheimer’s disease. *Folia Neuropathol*. 2019;57(2):87-105. doi:10.5114/fn.2019.85929
+
+6.         Livingston G, Huntley J, Liu KY, et al. Dementia prevention, intervention, and care: 2024 report of the Lancet standing Commission. *The Lancet*. 2024;404(10452):572-628. doi:10.1016/S0140-6736(24)01296-0
+
+7.         Aschwanden D, Aichele S, Ghisletta P, et al. Predicting Cognitive Impairment and Dementia: A Machine Learning Approach. *J Alzheimers Dis JAD*. 2020;75(3):717-728. doi:10.3233/JAD-190967
+
+8.         Arnold D, Ferrari‐Souza JP, Barros RC, Bastiani MD, Zimmer ER, Borelli WV. A Stratified Machine Learning Evaluation of Risk Factors of Dementia Conversion. *Alzheimers Dement*. 2025;21(Suppl 6):e105523. doi:10.1002/alz70860_105523

@@ -217,8 +217,7 @@ uds_df <- uds_df |>
   mutate(NACCAPOE_BIN = case_when(
     NACCAPOE == 1 | NACCAPOE == 3 | NACCAPOE == 6 | NACCAPOE == 9 ~ "Negative",
     NACCAPOE == 2 | NACCAPOE == 4 | NACCAPOE == 5 ~ "Positive",
-    .default = NA)) # exclude Positives
-
+    .default = NA)) 
 ############################# DEMOGRAPHICS #####################################
 # AGE:
 ## first, checking distribution:
